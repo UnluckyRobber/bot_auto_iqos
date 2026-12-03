@@ -205,7 +205,7 @@ def get_otp_from_mailcow(main_email, main_password, target_alias, imap_server):
 # --- POMOCNICZE FUNKCJE SYMULUJĄCE ZACHOWANIE UŻYTKOWNIKA ---
 def human_mouse_move(page, moves=4):
     """Wykonuje serię losowych, płynnych ruchów kursorem po stronie."""
-    viewport = page.viewport_size or {"width": 1366, "height": 900}
+    viewport = page.viewport_size or {"width": 1600, "height": 900}
     max_x = viewport["width"] - 50
     max_y = viewport["height"] - 50
 
@@ -279,16 +279,26 @@ def run(playwright):
 
         context = playwright.chromium.launch_persistent_context(
             user_data_dir=profile_path,
-            headless=true,
-            viewport={"width": 1600, "height": 900}
+            headless=True,
+            viewport={"width": 1600, "height": 900},
+            args=[
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--disable-software-rasterizer",
+                "--single-process",
+                "--no-zygote",
+                "--disable-blink-features=AutomationControlled"
+            ]
         )
         context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         page = context.pages[0] if context.pages else context.new_page()
 
         active_order_id = None
         registration_success = False
-        try:
 
+        try:
             print("Otwieranie strony rejestracji...")
             page.goto("https://www.ploom.pl/pl/auth/register", wait_until="domcontentloaded")
 
