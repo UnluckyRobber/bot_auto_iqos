@@ -275,22 +275,12 @@ def run(playwright):
         safe_alias_name = re.sub(r'[^a-zA-Z0-9]', '_', selected_alias.split('@')[0])
         profile_path = os.path.join(PROFILES_DIR, f"profil_{konto_licznik}_{safe_alias_name}_{int(time.time())}")
         os.makedirs(profile_path, exist_ok=True)
-        print(f"Uruchamiam nowy, trwały profil przeglądarki w: {profile_path}")
+        print(f"Uruchamiam nowy, trwały profil przeglądarki (Firefox) w: {profile_path}")
 
-        context = playwright.chromium.launch_persistent_context(
+        context = playwright.firefox.launch_persistent_context(
             user_data_dir=profile_path,
             headless=True,
-            viewport={"width": 1600, "height": 900},
-            args=[
-                "--no-sandbox",
-                "--disable-setuid-sandbox",
-                "--disable-dev-shm-usage",
-                "--disable-gpu",
-                "--disable-software-rasterizer",
-                "--single-process",
-                "--no-zygote",
-                "--disable-blink-features=AutomationControlled"
-            ]
+            viewport={"width": 1600, "height": 900}
         )
         context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         page = context.pages[0] if context.pages else context.new_page()
